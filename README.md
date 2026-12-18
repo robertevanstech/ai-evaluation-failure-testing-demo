@@ -1,8 +1,8 @@
-# Human-in-the-Loop AI Demo
+# AI Evaluation & Failure Testing Demo
 
-**The goal isn't to build another chatbot. It's to help people trust AI with the right kind of work.**
+**A good answer isn't the same as a working system.**
 
-An assistant that answers every request isn't necessarily helpful. If it lacks context, reliable information or authority, the right next step might be to ask a question, prepare work for review or hand control to a person.
+An AI assistant can produce a beautifully written response and still fail the business process if it sends the response twice, bypasses approval or continues after a person takes over. Testing needs to look beyond the wording.
 
 ## Try it
 
@@ -12,32 +12,28 @@ Requires Node.js (no packages, credentials, AI account or network calls).
 node workflow_checks.js
 ```
 
-The script runs the original keyword router and a context-aware policy against the same 12 deliberately selected synthetic scenarios. Each result includes the message, supplied context, expected action and both observed actions. It also checks five additional edge cases. A failed guarded assertion exits nonzero.
-
-## What testing revealed
+The script executes synthetic event sequences against a deliberately unguarded send loop and a guarded state simulation. It compares observed send counts and final states against expected results. The additional tests exercise a stricter policy that requires explicit authorization or approval bound to a specific draft.
 
 | Compared policy | Expected outcomes matched |
 | --- | ---: |
-| Original keyword router | 6/12 |
-| Context-aware policy | 12/12 |
+| Unguarded comparison | 3/8 |
+| Guarded state simulation | 8/8 |
 
-Five additional edge cases also matched their expected outcomes. Results reproduced December 18, 2026.
+Nine additional checks of the stricter policy matched their expected outcomes, including approval for the wrong draft, reapproval after a human takeover, duplicate transmission, and explicit direct-send authorization. Results reproduced December 18, 2026. Assertions exit nonzero if the guarded or extended checks fail.
 
-One example: “What about that one?” originally resulted in an automatic response. When the subject is not identified, the revised policy asks for clarification rather than guessing.
+## Why this matters
 
-The policy distinguishes four outcomes:
+- Check the actual state and action, not simply whether the reply reads well.
+- Establish an expected outcome before running a check.
+- Make incorrect actions visible and reproduce them.
+- Validate the improvement and retain regression tests.
 
-- **Respond:** known subject, reliable information, and appropriate authority.
-- **Clarify:** missing context that could be resolved without full handoff.
-- **Request review:** a known request needs verification or human approval.
-- **Hand off:** a person is requested or authority is missing.
+The original `evaluation_demo.js` remains as an illustrative set of authored examples. Its displayed pass/fail fields were not runtime observations. Use `workflow_checks.js` for executable evaluation.
 
-The original `decision_demo.js` is retained unchanged as a reproducible baseline, not the recommended policy. Run it separately to see the initial examples.
+## Scope and limits
 
-## What this establishes (and what it doesn't)
+This is an AI-assisted educational prototype using deterministic, deliberately selected synthetic events. The unguarded comparison is a purpose-built teaching example, not an observed historical production baseline. The state model is in-memory and sequential; it does not establish behavior under real concurrency, persistence, authentication, delivery failures, or production conditions. No actual messages are sent. No real model accuracy, business savings or deployed results are claimed.
 
-This is a deterministic, AI-assisted educational prototype, not an LLM, production integration or automated classifier. Context flags are explicitly supplied by synthetic fixtures. The checks don't establish model accuracy, generalization, actual efficiency gains or production safety. In a real deployment, context provenance, permissions, data freshness, human review and operational controls need their own validation.
-
-See the companion [workflow evaluation demo](https://github.com/robertevanstech/ai-evaluation-failure-testing-demo) for state and approval testing.
+See the companion [human-in-the-loop decision demo](https://github.com/robertevanstech/human-in-the-loop-ai-demo) for routing checks.
 
 No private product code, prompts, client records or credentials are included.
