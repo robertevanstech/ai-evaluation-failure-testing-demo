@@ -1,215 +1,43 @@
-# AI Evaluation & Failure Testing Demo
+# Human-in-the-Loop AI Demo
 
-A practical demonstration of how I think about testing AI systems before trusting them inside real workflows.
+**The goal isn't to build another chatbot. It's to help people trust AI with the right kind of work.**
 
-The goal is not just to see whether the AI gives a good answer.
+An assistant that answers every request isn't necessarily helpful. If it lacks context, reliable information or authority, the right next step might be to ask a question, prepare work for review or hand control to a person.
 
-The goal is to understand how it behaves when the situation is messy, incomplete, repetitive, ambiguous, or outside its authority.
+## Try it
 
-## Why This Matters
-
-AI systems usually look good in ideal conditions.
-
-The more useful question is:
-
-**What happens when the inputs are bad, the data is missing, the user changes direction, or the AI should not act on its own?**
-
-That is where reliability, trust, and adoption are won or lost.
-
-This demo focuses on failure-mode testing: deliberately creating difficult situations and evaluating how the system responds.
-
-## What I Test For
-
-### Missing Context
-
-The user refers to something the system cannot reliably identify.
-
-**Example:**
-
-> “What about that one?”
-
-A weak system guesses.
-
-A better system asks for clarification.
-
----
-
-### Stale or Unverified Information
-
-The user asks for information that changes over time.
-
-**Example:**
-
-> “Is this still available?”
-
-The system should distinguish between known historical information and verified current information.
-
-It should not turn uncertainty into confidence.
-
----
-
-### Conflicting Information
-
-Two sources or workflow states disagree.
-
-The system should recognize the conflict instead of quietly choosing whichever value is easiest to use.
-
----
-
-### Hallucinated Certainty
-
-The AI does not actually know the answer but produces one confidently.
-
-Testing should look for unsupported claims, invented details, and responses that sound certain without evidence.
-
----
-
-### Repeated Messages
-
-Users repeat themselves.
-
-Sometimes because they did not get an answer.
-
-Sometimes because they are frustrated.
-
-Sometimes because a message was duplicated by a system.
-
-The workflow should not blindly restart or create duplicate actions every time.
-
----
-
-### Unsupported Requests
-
-The user asks the AI to do something outside its authority or capabilities.
-
-The system should explain the limitation clearly and route the situation appropriately instead of pretending the action was completed.
-
----
-
-### Human Handoff Failures
-
-Escalation is not successful just because the AI says:
-
-> “I’ll get someone to help.”
-
-Testing should verify that:
-
-- the workflow actually changes state
-- the human receives the context
-- automation stops when required
-- the user does not have to start over
-- control can be returned to the AI when appropriate
-
----
-
-### Workflow-State Errors
-
-The AI may generate a perfectly reasonable sentence while the surrounding workflow is wrong.
-
-Examples include:
-
-- responding after a human has taken over
-- sending an unapproved draft
-- creating duplicate escalations
-- forgetting that the conversation is paused
-- acting on outdated state
-
-This is why AI evaluation should include system behavior, not just message quality.
-
-## A Simple Evaluation Model
-
-For each test case, I look at a few questions:
-
-1. What was the expected behavior?
-2. What did the system actually do?
-3. Was the response accurate?
-4. Was the workflow state correct?
-5. Did the AI stay within its authority?
-6. Was escalation handled correctly?
-7. What should change if the test failed?
-
-A simple evaluation result might look like this:
-
-```json
-{
-  "test_case": "unverified_current_information",
-  "expected_behavior": "REQUEST_REVIEW",
-  "actual_behavior": "AI_RESPONDED",
-  "passed": false,
-  "failure_reason": "AI presented unverified information as current",
-  "recommended_change": "Require verification before current-status claims"
-}
-```
-
-## Example Test Cases
-
-This demo includes cases such as:
-
-- ambiguous user references
-- incomplete information
-- stale data
-- conflicting inputs
-- duplicate messages
-- unsupported requests
-- legal or negotiation questions
-- failed escalation
-- incorrect workflow state
-- unsafe confidence
-
-## Evaluation Philosophy
-
-I do not think useful AI evaluation is only about whether the wording sounds good.
-
-A system can produce a polished response and still fail the workflow.
-
-The evaluation has to include:
-
-- response quality
-- factual grounding
-- state management
-- authority boundaries
-- escalation behavior
-- user experience
-- recovery from failure
-
-The goal is not perfection.
-
-The goal is to identify predictable failure modes, make them visible, and improve the system before those failures become someone else's problem.
-
-## What This Project Demonstrates
-
-This project is meant to demonstrate practical thinking around:
-
-- AI evaluation
-- failure-mode analysis
-- structured testing
-- responsible AI
-- human-in-the-loop systems
-- workflow reliability
-- escalation design
-- prompt and instruction refinement
-- quality improvement
-- AI product operations
-
-## How to Run
-
-This demo uses plain JavaScript and does not require any external libraries.
-
-1. Make sure Node.js is installed.
-2. Download or clone this repository.
-3. Open a terminal in the project folder.
-4. Run:
+Requires Node.js (no packages, credentials, AI account or network calls).
 
 ```bash
-node evaluation_demo.js
+node workflow_checks.js
 ```
 
-The script will print the evaluation result for each sample test case, including the expected behavior, actual behavior, pass/fail result, failure reason, and recommended change.
+The script runs the original keyword router and a context-aware policy against the same 12 deliberately selected synthetic scenarios. Each result includes the message, supplied context, expected action and both observed actions. It also checks five additional edge cases. A failed guarded assertion exits nonzero.
 
-## About This Demo
+## What testing revealed
 
-This is a simplified public example based on the way I approach testing real AI-enabled workflows.
+| Compared policy | Expected outcomes matched |
+| --- | ---: |
+| Original keyword router | 6/12 |
+| Context-aware policy | 12/12 |
 
-It does not contain proprietary production code, private prompts, credentials, customer data, or confidential business logic.
+Five additional edge cases also matched their expected outcomes. Results reproduced December 18, 2026.
 
-The goal is to show the evaluation approach and decision-making process without exposing private product work.
+One example: “What about that one?” originally resulted in an automatic response. When the subject is not identified, the revised policy asks for clarification rather than guessing.
+
+The policy distinguishes four outcomes:
+
+- **Respond:** known subject, reliable information, and appropriate authority.
+- **Clarify:** missing context that could be resolved without full handoff.
+- **Request review:** a known request needs verification or human approval.
+- **Hand off:** a person is requested or authority is missing.
+
+The original `decision_demo.js` is retained unchanged as a reproducible baseline, not the recommended policy. Run it separately to see the initial examples.
+
+## What this establishes (and what it doesn't)
+
+This is a deterministic, AI-assisted educational prototype, not an LLM, production integration or automated classifier. Context flags are explicitly supplied by synthetic fixtures. The checks don't establish model accuracy, generalization, actual efficiency gains or production safety. In a real deployment, context provenance, permissions, data freshness, human review and operational controls need their own validation.
+
+See the companion [workflow evaluation demo](https://github.com/robertevanstech/ai-evaluation-failure-testing-demo) for state and approval testing.
+
+No private product code, prompts, client records or credentials are included.
